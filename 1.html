@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>С Днём Рождения!</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: linear-gradient(to right, #ffdde1, #ee9ca7);
+      font-family: Arial, sans-serif;
+    }
+
+    .popup {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      text-align: center;
+      box-shadow: 0 0 25px rgba(0,0,0,0.3);
+      z-index: 10;
+      animation: fadeIn 1.2s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translate(-50%, -40%) scale(0.8); }
+      to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+
+    .popup img {
+      max-width: 400px;
+      border-radius: 10px;
+    }
+
+    .btn {
+      margin-top: 15px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      background: #ff4d6d;
+      color: white;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+    .btn:hover {
+      background: #e63956;
+    }
+
+    /* Шарики */
+    .balloon {
+      position: absolute;
+      bottom: -150px;
+      width: 60px;
+      height: 80px;
+      background: red;
+      border-radius: 50%;
+      animation: floatUp 10s infinite ease-in-out;
+      opacity: 0.8;
+    }
+    .balloon::after {
+      content: "";
+      position: absolute;
+      bottom: -20px;
+      left: 50%;
+      width: 2px;
+      height: 25px;
+      background: #555;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(0); opacity: 1; }
+      100% { transform: translateY(-110vh) rotate(20deg); opacity: 0; }
+    }
+
+    /* Фейерверки */
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="popup" id="popup">
+    <img src="https://i.ibb.co/8DdxjqhB/2025-08-22-15-11-56.jpg" alt="С Днём Рождения!">
+    <p>🎉 Пусть этот день будет ярким и незабываемым! 🎁✨</p>
+    <button class="btn" onclick="closePopup()">Закрыть</button>
+  </div>
+
+  <!-- Шарики -->
+  <div class="balloon" style="left:10%; background:#ff4d6d; animation-delay:0s;"></div>
+  <div class="balloon" style="left:25%; background:#ffd93d; animation-delay:2s;"></div>
+  <div class="balloon" style="left:40%; background:#6bcBef; animation-delay:4s;"></div>
+  <div class="balloon" style="left:60%; background:#a8e6cf; animation-delay:1s;"></div>
+  <div class="balloon" style="left:75%; background:#ffb347; animation-delay:3s;"></div>
+  <div class="balloon" style="left:90%; background:#c084fc; animation-delay:5s;"></div>
+
+  <!-- Фейерверки -->
+  <canvas id="fireworks"></canvas>
+
+  <script>
+    // Закрыть открытку
+    function closePopup() {
+      document.getElementById("popup").style.display = "none";
+    }
+
+    // 🎆 Фейерверки
+    const canvas = document.getElementById("fireworks");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    class Firework {
+      constructor(x, y, colors) {
+        this.x = x;
+        this.y = y;
+        this.colors = colors;
+        this.particles = [];
+        for (let i = 0; i < 60; i++) {
+          this.particles.push({
+            x: this.x,
+            y: this.y,
+            angle: Math.random() * 2 * Math.PI,
+            speed: Math.random() * 6 + 2,
+            radius: 2,
+            life: 100,
+            color: this.colors[Math.floor(Math.random() * this.colors.length)]
+          });
+        }
+      }
+      update() {
+        this.particles.forEach(p => {
+          p.x += Math.cos(p.angle) * p.speed;
+          p.y += Math.sin(p.angle) * p.speed;
+          p.speed *= 0.95;
+          p.life--;
+        });
+      }
+      draw() {
+        this.particles.forEach(p => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, 2 * Math.PI);
+          ctx.fillStyle = p.color;
+          ctx.fill();
+        });
+      }
+    }
+
+    let fireworks = [];
+    function animate() {
+      ctx.fillStyle = "rgba(0,0,0,0.2)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (Math.random() < 0.06) {
+        fireworks.push(new Firework(
+          Math.random() * canvas.width,
+          Math.random() * canvas.height / 2,
+          ["#ff4d6d", "#ffd93d", "#6bcBef", "#a8e6cf", "#ffb347", "#c084fc"]
+        ));
+      }
+
+      fireworks.forEach((fw, i) => {
+        fw.update();
+        fw.draw();
+        fw.particles = fw.particles.filter(p => p.life > 0);
+        if (fw.particles.length === 0) fireworks.splice(i, 1);
+      });
+
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    // 🎉 Поздравление при загрузке
+    window.onload = function() {
+      alert("🎉 С Днём Рождения! Пусть твои мечты сбудутся! 🎂🥳");
+    };
+  </script>
+</body>
+</html>
